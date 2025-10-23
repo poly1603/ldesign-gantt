@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>@ldesign/gantt - 基础示例</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .toolbar {
+      background: white;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      background: #3498db;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.3s;
+    }
+
+    .toolbar button:hover {
+      background: #2980b9;
+    }
+
+    .toolbar button.secondary {
+      background: #95a5a6;
+    }
+
+    .toolbar button.secondary:hover {
+      background: #7f8c8d;
+    }
+
+    #gantt-container {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      height: 600px;
+      overflow: auto;
+    }
+
+    .info {
+      margin-top: 20px;
+      padding: 15px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .info h2 {
+      margin-bottom: 10px;
+      font-size: 18px;
+      color: #333;
+    }
+
+    .info ul {
+      list-style-position: inside;
+    }
+
+    .info li {
+      padding: 5px 0;
+      color: #666;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>📊 @ldesign/gantt - 企业级甘特图示例</h1>
+
+    <div class="toolbar">
+      <button onclick="handleZoomIn()">🔍 放大</button>
+      <button onclick="handleZoomOut()">🔍 缩小</button>
+      <button onclick="handleExportPNG()">💾 导出 PNG</button>
+      <button onclick="handleExportExcel()">📊 导出 Excel</button>
+      <button onclick="handleShowCriticalPath()">🎯 显示关键路径</button>
+      <button onclick="handleAddTask()" class="secondary">➕ 添加任务</button>
+    </div>
+
+    <div id="gantt-container"></div>
+
+    <div class="info" id="info" style="display: none;">
+      <h2>关键路径信息</h2>
+      <ul id="critical-path-list"></ul>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createGantt } from '../dist/index.esm.js';
+
+    // 示例数据
+    const tasks = [
+      {
+        id: '1',
+        name: '项目启动',
+        startDate: new Date('2025-01-01'),
+        endDate: new Date('2025-01-05'),
+        progress: 100,
+        duration: 5,
+        status: 'completed',
+      },
+      {
+        id: '2',
+        name: '需求分析',
+        startDate: new Date('2025-01-06'),
+        endDate: new Date('2025-01-15'),
+        progress: 100,
+        duration: 10,
+        status: 'completed',
+      },
+      {
+        id: '3',
+        name: '系统设计',
+        startDate: new Date('2025-01-16'),
+        endDate: new Date('2025-01-25'),
+        progress: 80,
+        duration: 10,
+        status: 'in-progress',
+        priority: 'high',
+      },
+      {
+        id: '4',
+        name: '数据库设计',
+        startDate: new Date('2025-01-26'),
+        endDate: new Date('2025-02-05'),
+        progress: 60,
+        duration: 10,
+        status: 'in-progress',
+      },
+      {
+        id: '5',
+        name: '前端开发',
+        startDate: new Date('2025-02-06'),
+        endDate: new Date('2025-03-05'),
+        progress: 30,
+        duration: 20,
+        status: 'in-progress',
+        priority: 'critical',
+      },
+      {
+        id: '6',
+        name: '后端开发',
+        startDate: new Date('2025-02-06'),
+        endDate: new Date('2025-03-05'),
+        progress: 25,
+        duration: 20,
+        status: 'in-progress',
+        priority: 'critical',
+      },
+      {
+        id: '7',
+        name: '系统集成',
+        startDate: new Date('2025-03-06'),
+        endDate: new Date('2025-03-15'),
+        progress: 0,
+        duration: 10,
+        status: 'todo',
+      },
+      {
+        id: '8',
+        name: '测试阶段',
+        startDate: new Date('2025-03-16'),
+        endDate: new Date('2025-03-30'),
+        progress: 0,
+        duration: 15,
+        status: 'todo',
+      },
+      {
+        id: '9',
+        name: '上线部署',
+        startDate: new Date('2025-03-31'),
+        endDate: new Date('2025-04-05'),
+        progress: 0,
+        duration: 5,
+        status: 'todo',
+      },
+    ];
+
+    const dependencies = [
+      { id: 'd1', from: '1', to: '2', type: 'FS' },
+      { id: 'd2', from: '2', to: '3', type: 'FS' },
+      { id: 'd3', from: '3', to: '4', type: 'FS' },
+      { id: 'd4', from: '4', to: '5', type: 'FS' },
+      { id: 'd5', from: '4', to: '6', type: 'FS' },
+      { id: 'd6', from: '5', to: '7', type: 'FS' },
+      { id: 'd7', from: '6', to: '7', type: 'FS' },
+      { id: 'd8', from: '7', to: '8', type: 'FS' },
+      { id: 'd9', from: '8', to: '9', type: 'FS' },
+    ];
+
+    const milestones = [
+      { id: 'm1', name: '需求确认', date: new Date('2025-01-15'), critical: true },
+      { id: 'm2', name: 'Beta 版本', date: new Date('2025-03-05'), critical: true },
+      { id: 'm3', name: '正式发布', date: new Date('2025-04-05'), critical: true },
+    ];
+
+    // 创建甘特图
+    const gantt = createGantt('#gantt-container', {
+      tasks,
+      dependencies,
+      milestones,
+      enableCriticalPath: true,
+      enableDrag: true,
+      enableTodayLine: true,
+      timeScale: 'day',
+      onTaskClick: (task) => {
+        console.log('任务点击:', task);
+        alert(`任务: ${task.name}\n进度: ${task.progress}%\n状态: ${task.status}`);
+      },
+    });
+
+    // 全局函数
+    window.handleZoomIn = () => gantt.zoomIn();
+    window.handleZoomOut = () => gantt.zoomOut();
+
+    window.handleExportPNG = async () => {
+      const blob = await gantt.exportToPNG();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'gantt.png';
+      a.click();
+    };
+
+    window.handleExportExcel = () => {
+      const blob = gantt.exportToExcel();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'gantt.csv';
+      a.click();
+    };
+
+    window.handleShowCriticalPath = () => {
+      const result = gantt.getCriticalPath();
+      if (result) {
+        const list = document.getElementById('critical-path-list');
+        list.innerHTML = '';
+
+        result.criticalTasks.forEach(task => {
+          const li = document.createElement('li');
+          li.textContent = `${task.name} (${task.duration}天)`;
+          list.appendChild(li);
+        });
+
+        document.getElementById('info').style.display = 'block';
+      }
+    };
+
+    window.handleAddTask = () => {
+      const name = prompt('请输入任务名称:');
+      if (name) {
+        gantt.addTask({
+          name,
+          startDate: new Date(),
+          endDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          progress: 0,
+          duration: 7,
+        });
+      }
+    };
+
+    console.log('甘特图已初始化', gantt);
+  </script>
+</body>
+
+</html>

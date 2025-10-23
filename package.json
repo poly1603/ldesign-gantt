@@ -1,15 +1,101 @@
 {
   "name": "@ldesign/gantt",
-  "version": "0.1.0",
-  "description": "甘特图组件 - 项目管理、任务依赖、时间缩放",
-  "keywords": ["ldesign", "gantt", "project-management", "vue", "react"],
-  "author": "LDesign Team",
+  "version": "1.0.0",
+  "description": "企业级甘特图组件 - 任务依赖、关键路径、资源管理、虚拟滚动",
+  "main": "dist/index.cjs.js",
+  "module": "dist/index.esm.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.esm.js",
+      "require": "./dist/index.cjs.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./vue": {
+      "import": "./dist/vue.esm.js",
+      "require": "./dist/vue.cjs.js",
+      "types": "./dist/vue.d.ts"
+    },
+    "./react": {
+      "import": "./dist/react.esm.js",
+      "require": "./dist/react.cjs.js",
+      "types": "./dist/react.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "rollup -c -w",
+    "build": "ldesign-builder build",
+    "build:rollup": "rimraf dist && rollup -c",
+    "build:prod": "ldesign-builder build --minify",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest --coverage",
+    "test:run": "vitest run",
+    "lint": "eslint src --ext .ts,.tsx,.vue",
+    "format": "prettier --write \"src/**/*.{ts,tsx,vue}\"",
+    "prepublishOnly": "npm run build:prod"
+  },
+  "keywords": [
+    "gantt",
+    "gantt-chart",
+    "project-management",
+    "timeline",
+    "vue",
+    "typescript",
+    "cpm",
+    "critical-path",
+    "resource-management",
+    "dependency"
+  ],
+  "author": "ldesign",
   "license": "MIT",
-  "type": "module",
-  "main": "./lib/index.cjs",
-  "module": "./es/index.js",
-  "scripts": {"build": "ldesign-builder build -f esm,cjs,dts"},
-  "dependencies": {"@ldesign/shared": "workspace:*"},
-  "devDependencies": {"@ldesign/builder": "workspace:*", "typescript": "^5.7.3"}
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ldesign/gantt"
+  },
+  "dependencies": {
+    "date-fns": "^3.0.0"
+  },
+  "peerDependencies": {
+    "vue": "^3.0.0",
+    "react": "^16.8.0 || ^17.0.0 || ^18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@ldesign/builder": "workspace:*",
+    "@rollup/plugin-commonjs": "^25.0.7",
+    "@rollup/plugin-node-resolve": "^15.2.3",
+    "@rollup/plugin-terser": "^0.4.4",
+    "@rollup/plugin-typescript": "^11.1.6",
+    "@types/node": "^20.11.16",
+    "@types/react": "^18.2.52",
+    "@typescript-eslint/eslint-plugin": "^6.19.1",
+    "@typescript-eslint/parser": "^6.19.1",
+    "@vitest/ui": "^1.2.1",
+    "@vue/test-utils": "^2.4.3",
+    "eslint": "^8.56.0",
+    "happy-dom": "^13.3.5",
+    "prettier": "^3.2.4",
+    "react": "^18.2.0",
+    "rimraf": "^5.0.5",
+    "rollup": "^4.9.6",
+    "rollup-plugin-dts": "^6.1.0",
+    "rollup-plugin-vue": "^6.0.0",
+    "tslib": "^2.6.2",
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.1",
+    "vue": "^3.4.15"
+  }
 }
-
