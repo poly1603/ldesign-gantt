@@ -1,0 +1,53 @@
+{
+  "name": "@ldesign/gantt-core",
+  "version": "2.0.0",
+  "description": "企业级甘特图核心库 - 高性能、功能完整",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./lib/index.cjs",
+  "module": "./es/index.js",
+  "types": "./es/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./es/index.d.ts",
+      "import": "./es/index.js",
+      "require": "./lib/index.cjs"
+    }
+  },
+  "files": [
+    "es",
+    "lib",
+    "README.md"
+  ],
+  "scripts": {
+    "dev": "node ../../../../tools/builder/bin/cli.js build --watch",
+    "build": "node ../../../../tools/builder/bin/cli.js build",
+    "clean": "rimraf es lib",
+    "type-check": "tsc --noEmit"
+  },
+  "keywords": [
+    "gantt",
+    "gantt-chart",
+    "project-management",
+    "timeline",
+    "typescript"
+  ],
+  "author": "ldesign",
+  "license": "MIT",
+  "dependencies": {
+    "date-fns": "^3.0.0"
+  },
+  "peerDependencies": {
+    "exceljs": "^4.3.0"
+  },
+  "peerDependenciesMeta": {
+    "exceljs": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.16",
+    "rimraf": "^5.0.5",
+    "typescript": "^5.3.3"
+  }
+}

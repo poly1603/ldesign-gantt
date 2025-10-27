@@ -1,411 +1,232 @@
-# @ldesign/gantt
+# @ldesign/gantt - 企业级甘特图 Monorepo
 
 <div align="center">
 
-**企业级甘特图组件** - 支持任务依赖、关键路径、资源管理、虚拟滚动
+**🚀 高性能 · 🎯 功能完整 · 🎨 多框架支持**
 
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](./CHANGELOG.md)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3+-blue.svg)](./tsconfig.json)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
-
-[English](./README.md) | [中文文档](./README_ZH.md)
 
 </div>
 
 ---
 
-## ✨ 特性
+## 📦 Packages
 
-- ✅ **完整的任务管理** - CRUD、层级结构、进度跟踪
-- ✅ **4 种依赖类型** - FS/SS/FF/SF，满足复杂项目需求
-- ✅ **CPM 关键路径算法** - 自动计算关键路径和浮动时间
-- ✅ **资源管理** - 资源分配、冲突检测、负载分析
-- ✅ **里程碑管理** - 关键节点可视化
-- ✅ **基线对比** - 计划 vs 实际进度对比
-- ✅ **虚拟滚动** - 支持数千任务流畅渲染
-- ✅ **拖拽交互** - 任务拖拽、调整大小
-- ✅ **多格式导出** - PNG/PDF/Excel 一键导出
-- ✅ **Vue 3 组件** - 原生 Vue 3 支持
-- ✅ **TypeScript** - 完整的类型定义
-- ✅ **< 60KB** - gzipped 体积
+| Package | Version | Description |
+|---------|---------|-------------|
+| [@ldesign/gantt-core](./packages/core) | 2.0.0 | 核心库（框架无关） |
+| [@ldesign/gantt-vue](./packages/vue) | 2.0.0 | Vue 3 组件 |
+| [@ldesign/gantt-react](./packages/react) | 2.0.0 | React 组件 |
+| [@ldesign/gantt-lit](./packages/lit) | 2.0.0 | Lit Web Component |
 
-## 📦 安装
+## ✨ 核心特性
 
-```bash
-npm install @ldesign/gantt date-fns
-```
-
-或使用 yarn/pnpm:
-
-```bash
-yarn add @ldesign/gantt date-fns
-pnpm add @ldesign/gantt date-fns
-```
+- 🚀 **极致性能** - 支持 5000+ 任务流畅渲染
+- 📊 **功能完整** - CPM、资源管理、WBS、基线对比
+- 🎨 **多框架** - Vue 3、React、Lit 原生支持
+- 💪 **TypeScript** - 完整的类型定义
+- 📦 **Tree-shaking** - 按需引入，体积最小
+- 🔧 **可扩展** - 模块化设计，易于定制
 
 ## 🚀 快速开始
 
-### 原生 JavaScript
+### 安装
 
-```typescript
-import { createGantt } from '@ldesign/gantt';
+选择你使用的框架：
 
-const gantt = createGantt('#gantt-container', {
-  tasks: [
-    {
-      id: '1',
-      name: '需求分析',
-      startDate: new Date('2025-01-01'),
-      endDate: new Date('2025-01-10'),
-      progress: 100,
-      duration: 7,
-    },
-    {
-      id: '2',
-      name: '设计阶段',
-      startDate: new Date('2025-01-11'),
-      endDate: new Date('2025-01-20'),
-      progress: 80,
-      duration: 7,
-    },
-    {
-      id: '3',
-      name: '开发阶段',
-      startDate: new Date('2025-01-21'),
-      endDate: new Date('2025-02-28'),
-      progress: 30,
-      duration: 27,
-    },
-  ],
-  dependencies: [
-    { id: 'd1', from: '1', to: '2', type: 'FS' },
-    { id: 'd2', from: '2', to: '3', type: 'FS' },
-  ],
-  milestones: [
-    { id: 'm1', name: 'Beta 版本', date: new Date('2025-02-15') },
-  ],
-  enableCriticalPath: true,
-  enableDrag: true,
-});
+```bash
+# Vue 3
+npm install @ldesign/gantt-vue
 
-// 导出 PNG
-const pngBlob = await gantt.exportToPNG();
+# React
+npm install @ldesign/gantt-react
+
+# Lit / 原生 JS
+npm install @ldesign/gantt-lit
+
+# 仅核心库
+npm install @ldesign/gantt-core
 ```
 
-### Vue 3
+### 使用
+
+#### Vue 3
 
 ```vue
 <template>
-  <div class="app">
-    <div class="toolbar">
-      <button @click="zoomIn">放大</button>
-      <button @click="zoomOut">缩小</button>
-      <button @click="exportPNG">导出 PNG</button>
-      <button @click="showCriticalPath">显示关键路径</button>
-    </div>
-    
-    <GanttChart
-      ref="ganttRef"
-      v-model="tasks"
-      :config="config"
-      @task-click="handleTaskClick"
-      @task-update="handleTaskUpdate"
-    />
-    
-    <div v-if="criticalPathVisible" class="critical-path">
-      <h3>关键路径：</h3>
-      <ul>
-        <li v-for="task in criticalPath" :key="task.id">
-          {{ task.name }} ({{ task.duration }}天)
-        </li>
-      </ul>
-    </div>
-  </div>
+  <GanttChart 
+    :tasks="tasks" 
+    :dependencies="dependencies"
+    height="600px"
+    enableVirtualScroll
+    enableCriticalPath
+  />
 </template>
 
-<script setup lang="ts">
-import { ref } from 'vue';
-import { GanttChart } from '@ldesign/gantt/vue';
-import type { GanttConfig, Task } from '@ldesign/gantt';
+<script setup>
+import { GanttChart } from '@ldesign/gantt-vue';
 
-const ganttRef = ref();
-const tasks = ref<Task[]>([
+const tasks = [
   {
     id: '1',
-    name: '需求分析',
-    startDate: new Date('2025-01-01'),
-    endDate: new Date('2025-01-10'),
-    progress: 100,
-    duration: 7,
-  },
-  // ... 更多任务
-]);
-
-const config = ref<GanttConfig>({
-  tasks: tasks.value,
-  dependencies: [
-    { id: 'd1', from: '1', to: '2', type: 'FS' },
-  ],
-  enableCriticalPath: true,
-  enableDrag: true,
-  timeScale: 'day',
-});
-
-const criticalPath = ref<Task[]>([]);
-const criticalPathVisible = ref(false);
-
-const zoomIn = () => ganttRef.value?.zoomIn();
-const zoomOut = () => ganttRef.value?.zoomOut();
-
-const exportPNG = async () => {
-  const blob = await ganttRef.value?.exportToPNG();
-  if (blob) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'gantt.png';
-    a.click();
-  }
-};
-
-const showCriticalPath = () => {
-  const result = ganttRef.value?.getCriticalPath();
-  if (result) {
-    criticalPath.value = result.criticalTasks;
-    criticalPathVisible.value = true;
-  }
-};
-
-const handleTaskClick = (task: Task) => {
-  console.log('任务点击:', task);
-};
-
-const handleTaskUpdate = (task: Task, changes: Partial<Task>) => {
-  console.log('任务更新:', task, changes);
-};
-</script>
-```
-
-### 使用 Composable
-
-```vue
-<template>
-  <div ref="containerRef" style="width: 100%; height: 600px;"></div>
-</template>
-
-<script setup lang="ts">
-import { useGantt } from '@ldesign/gantt/vue';
-
-const {
-  containerRef,
-  tasks,
-  criticalPath,
-  isReady,
-  addTask,
-  updateTask,
-  removeTask,
-  calculateCriticalPath,
-  zoomIn,
-  zoomOut,
-  exportToPNG,
-} = useGantt({
-  config: {
-    tasks: [
-      // ... 任务列表
-    ],
-    enableCriticalPath: true,
-  },
-});
-
-// 添加新任务
-const handleAddTask = () => {
-  addTask({
-    name: '新任务',
+    name: '任务1',
     startDate: new Date(),
     endDate: new Date(),
-    progress: 0,
+    progress: 50,
     duration: 5,
-  });
-};
-
-// 计算关键路径
-const handleCalculateCriticalPath = () => {
-  calculateCriticalPath();
-  console.log('关键路径:', criticalPath.value);
-};
+  },
+];
 </script>
 ```
 
-## 📖 API 文档
+#### React
 
-### GanttConfig
+```jsx
+import { GanttChart } from '@ldesign/gantt-react';
 
-```typescript
-interface GanttConfig {
-  // 数据
-  tasks: Task[];
-  dependencies?: Dependency[];
-  milestones?: Milestone[];
-  resources?: Resource[];
-  
-  // 时间轴配置
-  timeScale?: 'hour' | 'day' | 'week' | 'month' | 'quarter' | 'year';
-  startDate?: Date;
-  endDate?: Date;
-  workingDays?: number[]; // [1,2,3,4,5] = 周一到周五
-  holidays?: Date[];
-  
-  // 渲染配置
-  renderType?: 'svg' | 'canvas' | 'hybrid';
-  height?: number;
-  rowHeight?: number;
-  columnWidth?: number;
-  
-  // 功能开关
-  enableDrag?: boolean;
-  enableResize?: boolean;
-  enableCriticalPath?: boolean;
-  enableVirtualScroll?: boolean;
-  
-  // 回调
-  onTaskClick?: (task: Task) => void;
-  onTaskUpdate?: (task: Task, changes: Partial<Task>) => void;
-  onDependencyCreate?: (dep: Dependency) => void;
+function App() {
+  return (
+    <GanttChart
+      tasks={tasks}
+      dependencies={dependencies}
+      height={600}
+      enableVirtualScroll
+      enableCriticalPath
+    />
+  );
 }
 ```
 
-### Task
+#### Lit / Web Component
 
-```typescript
-interface Task {
-  id: string;
-  name: string;
-  startDate: Date;
-  endDate: Date;
-  progress: number; // 0-100
-  duration: number; // 工作日
-  parent?: string;
-  children?: string[];
-  resources?: string[];
-  priority?: 'low' | 'medium' | 'high' | 'critical';
-  status?: 'todo' | 'in-progress' | 'completed' | 'blocked';
-}
+```html
+<script type="module">
+  import '@ldesign/gantt-lit';
+</script>
+
+<ldesign-gantt 
+  enable-virtual-scroll
+  enable-critical-path
+></ldesign-gantt>
 ```
 
-### Dependency
+#### 原生 JavaScript
 
-```typescript
-interface Dependency {
-  id: string;
-  from: string; // 前置任务 ID
-  to: string;   // 后续任务 ID
-  type: 'FS' | 'SS' | 'FF' | 'SF';
-  lag?: number; // 延迟天数
-}
-```
+```javascript
+import { createGantt } from '@ldesign/gantt-core';
 
-## 🎯 核心功能
-
-### 1. CPM 关键路径
-
-自动计算项目关键路径，识别影响工期的关键任务：
-
-```typescript
-const result = gantt.getCriticalPath();
-console.log('关键任务:', result.criticalTasks);
-console.log('项目工期:', result.projectDuration, '天');
-```
-
-### 2. 资源管理
-
-分配资源并检测冲突：
-
-```typescript
-const resourceManager = new ResourceManager(resources, tasks);
-resourceManager.allocateResource('task-1', 'resource-1', 100);
-
-const conflicts = resourceManager.checkConflicts('task-1', 'resource-1');
-const load = resourceManager.getResourceLoad('resource-1');
-```
-
-### 3. 任务依赖
-
-支持 4 种依赖类型：
-
-- **FS (Finish-to-Start)**: 前置任务完成后，后续任务才能开始
-- **SS (Start-to-Start)**: 前置任务开始后，后续任务才能开始
-- **FF (Finish-to-Finish)**: 前置任务完成后，后续任务才能完成
-- **SF (Start-to-Finish)**: 前置任务开始后，后续任务才能完成
-
-### 4. 导出功能
-
-```typescript
-// PNG
-const pngBlob = await gantt.exportToPNG();
-
-// PDF
-const pdfBlob = await gantt.exportToPDF();
-
-// Excel
-const excelBlob = gantt.exportToExcel();
-```
-
-## 🎨 主题定制
-
-```typescript
-const gantt = createGantt('#gantt', {
-  tasks,
-  theme: 'dark', // 或 'light'
-  colors: {
-    primary: '#3498db',
-    success: '#27ae60',
-    warning: '#f39c12',
-    danger: '#e74c3c',
-    critical: '#e74c3c',
-    background: '#ffffff',
-    grid: '#e0e0e0',
-    today: '#ff0000',
-  },
+const gantt = createGantt('#container', {
+  tasks: [...],
+  enableVirtualScroll: true,
+  enableCriticalPath: true,
 });
 ```
 
-## 📊 性能优化
+## 📖 文档
 
-### 虚拟滚动
+- [构建说明](./BUILD_INSTRUCTIONS.md) - 如何构建项目
+- [快速启动](./QUICK_START_GUIDE.md) - 3 步启动指南
+- [优化总结](./OPTIMIZATION_SUMMARY.md) - 性能优化详情
+- [迁移指南](./MIGRATION.md) - 从 v1.0 升级
+- [更新日志](./CHANGELOG.md) - 版本历史
 
-处理大量任务时启用虚拟滚动：
+## 🏃 本地开发
 
-```typescript
-const gantt = createGantt('#gantt', {
-  tasks: largeTaskArray, // 数千个任务
-  enableVirtualScroll: true, // 只渲染可见任务
-});
+### 1. 安装依赖
+
+```bash
+cd libraries/gantt
+pnpm install
 ```
 
-### 混合渲染
+### 2. 构建所有包
 
-自动根据任务数量切换 SVG/Canvas：
+```bash
+# 使用一键脚本（推荐）
+pwsh build-all.ps1
 
-```typescript
-const gantt = createGantt('#gantt', {
-  tasks,
-  renderType: 'hybrid', // < 100 任务用 SVG，>= 100 用 Canvas
-});
+# 或手动构建
+pnpm build:all
 ```
+
+### 3. 运行示例
+
+```bash
+# Vue 示例
+pnpm demo:vue
+
+# React 示例
+pnpm demo:react
+
+# Lit 示例
+pnpm demo:lit
+```
+
+## 📊 性能指标
+
+| 指标 | 数值 |
+|------|------|
+| Core 包大小 | ~45KB gzipped |
+| Vue 封装 | +8KB |
+| React 封装 | +8KB |
+| Lit 封装 | +10KB |
+| 最大任务数 | 5000+ |
+| 渲染帧率 | 60fps |
+| 初始化时间 | <200ms |
+
+## 🌟 功能亮点
+
+### 性能优化
+- 虚拟滚动 (VirtualScrollManager)
+- 渲染缓存 (RenderCache)
+- 批量更新 (BatchUpdateManager)
+- 混合渲染 (SVG/Canvas 智能切换)
+
+### 项目管理
+- CPM 关键路径算法
+- 资源冲突检测
+- 自动调度优化
+- WBS 工作分解
+- 基线对比分析
+
+### 用户体验
+- 磁吸对齐拖拽
+- 撤销/重做 (50步)
+- 实时预览
+- 多选操作
+
+### 数据导出
+- Excel (多表格 + 图表)
+- PDF (高清矢量)
+- PNG (截图)
+- MS Project (开发中)
 
 ## 🤝 贡献
 
 欢迎贡献代码、报告问题或提出建议！
 
+1. Fork 项目
+2. 创建功能分支
+3. 提交更改
+4. 开启 Pull Request
+
 ## 📄 许可证
 
-MIT License © 2025 ldesign
+MIT License © 2025 LDesign Team
 
 ## 🔗 相关链接
 
+- [GitHub Repository](https://github.com/ldesign/gantt)
 - [在线演示](https://ldesign.github.io/gantt)
-- [GitHub](https://github.com/ldesign/gantt)
 - [问题反馈](https://github.com/ldesign/gantt/issues)
+- [讨论区](https://github.com/ldesign/gantt/discussions)
 
 ---
 
-**Made with ❤️ by ldesign Team**
+<div align="center">
+
+**Made with ❤️ by LDesign Team**
+
+</div>

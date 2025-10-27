@@ -1,0 +1,45 @@
+{
+  "name": "@ldesign/gantt-lit",
+  "version": "2.0.0",
+  "description": "企业级甘特图 Lit Web Component",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./lib/index.cjs",
+  "module": "./es/index.js",
+  "types": "./es/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./es/index.d.ts",
+      "import": "./es/index.js",
+      "require": "./lib/index.cjs"
+    }
+  },
+  "files": [
+    "es",
+    "lib",
+    "README.md"
+  ],
+  "scripts": {
+    "dev": "node ../../../../tools/builder/bin/cli.js build --watch",
+    "build": "node ../../../../tools/builder/bin/cli.js build",
+    "clean": "rimraf es lib",
+    "type-check": "tsc --noEmit"
+  },
+  "keywords": [
+    "gantt",
+    "lit",
+    "web-components",
+    "gantt-chart",
+    "project-management"
+  ],
+  "author": "ldesign",
+  "license": "MIT",
+  "dependencies": {
+    "@ldesign/gantt-core": "workspace:*",
+    "lit": "^3.1.0"
+  },
+  "devDependencies": {
+    "rimraf": "^5.0.5",
+    "typescript": "^5.3.3"
+  }
+}
